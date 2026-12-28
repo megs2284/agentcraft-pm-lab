@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentCraft — Agentic AI &amp; LLM Learning Lab for PMs</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elev: #111a2e;
+      --bg-card: #15213a;
+      --border: #243452;
+      --text: #e8eef7;
+      --muted: #93a4be;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: radial-gradient(circle at top right, #142547 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .brand { display: flex; flex-direction: column; gap: 6px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--muted);
+    }
+    .pill.accent {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    h1 { font-size: 28px; letter-spacing: -0.02em; font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 14px; max-width: 680px; }
+
+    .suite-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .suite-links a {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      transition: border-color 0.15s;
+    }
+    .suite-links a:hover { border-color: var(--accent); text-decoration: none; }
+
+    /* Progress Bar */
+    .progress-bar-wrap {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .progress-info { font-size: 13px; }
+    .progress-info strong { color: #fff; }
+    .track {
+      flex: 1;
+      min-width: 180px;
+      height: 8px;
+      background: var(--bg-card);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.25s ease;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card h2 { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+    .card h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; color: #fff; }
+    .card-desc { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+
+    /* Sliders */
+    .control { margin-bottom: 18px; }
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .control-val {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .output-box {
+      background: #080d18;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    .output-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    /* Flow Diagram */
+    .pattern-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .btn {
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #061221;
+    }
+    .btn.primary:hover { filter: brightness(1.08); }
+
+    .flow-diagram {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: #080d18;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .node {
+      background: var(--bg-card);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #fff;
+    }
+    .node.gate { border-color: var(--amber); background: var(--amber-bg); }
+    .node.end { border-color: var(--green); background: var(--green-bg); }
+    .arrow { color: var(--muted); font-family: var(--mono); font-size: 16px; }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 600px) { .meta-grid { grid-template-columns: 1fr; } }
+    .meta-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .meta-box .k { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .meta-box .v { font-family: var(--mono); font-size: 14px; font-weight: 700; margin-top: 2px; }
+
+    /* Scenario & Quiz Cards */
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .choice {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s ease;
+    }
+    .choice:hover { border-color: var(--accent); }
+    .choice.correct { border-color: var(--green); background: var(--green-bg); }
+    .choice.wrong { border-color: var(--red); background: var(--red-bg); }
+
+    .feedback {
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-top: 8px;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--green-bg); border: 1px solid rgba(34,197,94,0.4); color: #dcfce7; }
+    .feedback.err { background: var(--red-bg); border: 1px solid rgba(239,68,68,0.4); color: #fee2e2; }
+
+    pre {
+      background: #080d18;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #cfe0f5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="badge-row">
+          <span class="pill accent">AgentCraft v1.0</span>
+          <span class="pill">Interactive PM Learning Lab</span>
+          <span class="pill">Zero-Backend · Local-First</span>
+        </div>
+        <h1>AgentCraft — Agentic AI &amp; LLM Learning Platform for PMs</h1>
+        <p class="subtitle">
+          A hands-on, browser-based workbench for Product Managers to master LLM mechanics, agentic workflow architectures, and production failure modes—no API keys or backend required.
+        </p>
+      </div>
+      <div class="suite-links">
+        <a href="https://megs2284.github.io/tokenomics-lab-for-pms/" target="_blank" rel="noopener">TokenomicsLab</a>
+        <a href="https://megs2284.github.io/evalgate-ai-evals/" target="_blank" rel="noopener">EvalGate</a>
+        <a href="https://megs2284.github.io/driftleash-agent-scope/" target="_blank" rel="noopener">DriftLeash</a>
+        <a href="https://megs2284.github.io/pausebutton-ai-guardrails/" target="_blank" rel="noopener">PauseButton</a>
+      </div>
+    </header>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-info">
+        Learning Progress: <strong id="progressText">0 / 4 Modules Explored</strong>
+      </div>
+      <div class="track"><div class="fill" id="progressFill"></div></div>
+      <button class="btn" id="resetProgress">Reset Progress</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="llm">1. LLM Foundations Lab</button>
+      <button class="tab-btn" data-tab="patterns">2. Agentic Workflow Patterns</button>
+      <button class="tab-btn" data-tab="failures">3. Failure-Mode Sandbox</button>
+      <button class="tab-btn" data-tab="quiz">4. PM Readiness &amp; Export</button>
+    </div>
+
+    <!-- TAB 1: LLM FOUNDATIONS LAB -->
+    <section class="panel active" id="panel-llm">
+      <div class="grid-2">
+        <div class="card">
+          <h2>LLM Levers That Shape Product UX</h2>
+          <p class="card-desc">Adjust core inference parameters to see how output reliability, creativity, and unit cost shift in real products.</p>
+
+          <div class="control">
+            <div class="control-header">
+              <label for="tempSlider">Temperature (Randomness)</label>
+              <span class="control-val" id="tempVal">0.2</span>
+            </div>
+            <input type="range" id="tempSlider" min="0" max="10" value="2" />
+            <div class="hint">Low (0.0–0.3) = extraction, JSON, classification. High (0.7–1.0) = brainstorming &amp; copy.</div>
+          </div>
+
+          <div class="control">
+            <div class="control-header">
+              <label for="ctxSlider">Context Loaded (Tokens)</label>
+              <span class="control-val" id="ctxVal">4,000 tokens</span>
+            </div>
+            <input type="range" id="ctxSlider" min="1" max="128" value="4" />
+            <div class="hint">Larger context isn't free—watch latency and "lost-in-the-middle" drift risk rise.</div>
+          </div>
+
+          <div class="control">
+            <div class="control-header">
+              <label for="modelTier">Model Tier</label>
+              <span class="control-val" id="tierVal">Small / Fast</span>
+            </div>
+            <input type="range" id="modelTier" min="1" max="3" value="1" />
+            <div class="hint">1 = Small/Fast (routing, triage) · 2 = Mid (synthesis) · 3 = Frontier (hard reasoning).</div>
+          </div>
+
+          <button class="btn primary" id="markLlmDone">Mark Module 1 Complete</button>
+        </div>
+
+        <div class="card">
+          <h2>Simulated Product Output &amp; Trade-Offs</h2>
+          <p class="card-desc">Prompt: <em>"Extract renewal date and risk flags from this customer call transcript."</em></p>
+
+          <div class="output-box">
+            <div class="output-label">Simulated Model Behavior</div>
+            <div id="llmOutputText"></div>
+          </div>
+
+          <div class="meta-grid">
+            <div class="meta-box">
+              <div class="k">Est. Cost / 1K Calls</div>
+              <div class="v" id="llmCost">$0.40</div>
+            </div>
+            <div class="meta-box">
+              <div class="k">Median Latency</div>
+              <div class="v" id="llmLatency">0.6s</div>
+            </div>
+            <div class="meta-box">
+              <div class="k">Hallucination Risk</div>
+              <div class="v" id="llmRisk">Low</div>
+            </div>
+          </div>
+
+          <div class="output-box">
+            <div class="output-label">PM Takeaway</div>
+            <div id="llmTakeaway"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: AGENTIC WORKFLOW PATTERNS -->
+    <section class="panel" id="panel-patterns">
+      <div class="card">
+        <h2>Agentic Workflow Pattern Explorer</h2>
+        <p class="card-desc">Start with the simplest deterministic pattern that solves the user problem. Only step up to autonomous loops when flexibility outweighs predictability.</p>
+
+        <div class="pattern-pills">
+          <button class="btn active" data-pattern="chain">Prompt Chain</button>
+          <button class="btn" data-pattern="router">Router</button>
+          <button class="btn" data-pattern="parallel">Parallelization</button>
+          <button class="btn" data-pattern="evaluator">Evaluator-Optimizer</button>
+          <button class="btn" data-pattern="agent">Autonomous Agent</button>
+        </div>
+
+        <div class="flow-diagram" id="flowDiagram"></div>
+
+        <div class="meta-grid">
+          <div class="meta-box">
+            <div class="k">Control &amp; Predictability</div>
+            <div class="v" id="patControl">Very High</div>
+          </div>
+          <div class="meta-box">
+            <div class="k">Relative Token Cost</div>
+            <div class="v" id="patCost">1.5x</div>
+          </div>
+          <div class="meta-box">
+            <div class="k">Best Portfolio Companion</div>
+            <div class="v" id="patTool">EvalGate</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="output-box">
+            <div class="output-label">When to Ship This Pattern</div>
+            <div id="patWhen"></div>
+          </div>
+          <div class="output-box">
+            <div class="output-label">When NOT to Use It (PM Trap)</div>
+            <div id="patAvoid"></div>
+          </div>
+        </div>
+
+        <button class="btn primary" id="markPatternsDone">Mark Module 2 Complete</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: FAILURE-MODE SANDBOX -->
+    <section class="panel" id="panel-failures">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Case 1: The Looping Cost Explosion</h2>
+          <p class="card-desc">Your support agent retries a failed CRM tool call in an unbounded loop, driving 18x token spend on 4% of tickets.</p>
+          <div class="choice-list" data-case="loop">
+            <button class="choice" data-correct="false">Upgrade to a larger frontier model so it figures out the CRM error better.</button>
+            <button class="choice" data-correct="true">Enforce a max-step horizon cap + exponential backoff + graceful handoff to human queue.</button>
+            <button class="choice" data-correct="false">Add "please do not retry too many times" to the system prompt.</button>
+          </div>
+          <div class="feedback" id="fb-loop"></div>
+        </div>
+
+        <div class="card">
+          <h2>Case 2: Prompt vs. Permission Drift</h2>
+          <p class="card-desc">A lead-research agent has read/write access to email. You asked for a spreadsheet, but it decides to email 50 prospects automatically.</p>
+          <div class="choice-list" data-case="perm">
+            <button class="choice" data-correct="true">Remove email-send permissions (least privilege) and place a HITL approval gate before external send.</button>
+            <button class="choice" data-correct="false">Lower temperature from 0.7 to 0.1 and keep full email access enabled.</button>
+            <button class="choice" data-correct="false">Add an extra reminder in bold caps inside the prompt instructions.</button>
+          </div>
+          <div class="feedback" id="fb-perm"></div>
+        </div>
+      </div>
+      <div style="margin-top:16px;">
+        <button class="btn primary" id="markFailuresDone">Mark Module 3 Complete</button>
+      </div>
+    </section>
+
+    <!-- TAB 4: PM READINESS & EXPORT -->
+    <section class="panel" id="panel-quiz">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Quick PM Readiness Check</h2>
+          <p class="card-desc">One final scenario before exporting your learning brief.</p>
+          <p style="font-size:13.5px; margin-bottom:10px;">
+            <strong>Scenario:</strong> You're launching an AI refund triage feature. Which metric trio best proves production readiness?
+          </p>
+          <div class="choice-list" data-case="ready">
+            <button class="choice" data-correct="false">Model benchmark score, total prompt length, and average emoji count.</button>
+            <button class="choice" data-correct="true">Cost per resolved ticket (FinOps), eval pass/schema rate (Quality), and bounded blast-radius / HITL override rate (Governance).</button>
+            <button class="choice" data-correct="false">Percentage of tickets handled with zero human review regardless of error rate.</button>
+          </div>
+          <div class="feedback" id="fb-ready"></div>
+        </div>
+
+        <div class="card">
+          <h2>Export Your PM Agentic Brief</h2>
+          <p class="card-desc">Download a crisp Markdown summary of your AgentCraft learnings with direct links to the live portfolio suite.</p>
+          <pre id="briefPreview"></pre>
+          <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+            <button class="btn" id="copyBrief">Copy Brief</button>
+            <button class="btn primary" id="downloadBrief">Download .md</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>Built by <strong>Megha Verma</strong> · Enterprise AI &amp; Platform Product Leadership</div>
+      <div>
+        <a href="https://megs2284.github.io/tokenomics-lab-for-pms/" target="_blank" rel="noopener">TokenomicsLab</a> ·
+        <a href="https://megs2284.github.io/evalgate-ai-evals/" target="_blank" rel="noopener">EvalGate</a> ·
+        <a href="https://megs2284.github.io/driftleash-agent-scope/" target="_blank" rel="noopener">DriftLeash</a> ·
+        <a href="https://megs2284.github.io/pausebutton-ai-guardrails/" target="_blank" rel="noopener">PauseButton</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "agentcraft_pm_progress_v1";
+    let completed = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...completed]));
+      const count = completed.size;
+      document.getElementById("progressText").textContent = `${count} / 4 Modules Explored`;
+      document.getElementById("progressFill").style.width = `${(count / 4) * 100}%`;
+      renderBrief();
+    }
+
+    function markComplete(mod) {
+      completed.add(mod);
+      saveProgress();
+    }
+
+    document.getElementById("resetProgress").addEventListener("click", () => {
+      completed.clear();
+      saveProgress();
+    });
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    // Module 1: LLM Foundations
+    const tempSlider = document.getElementById("tempSlider");
+    const ctxSlider = document.getElementById("ctxSlider");
+    const modelTier = document.getElementById("modelTier");
+    const tierMeta = {
+      1: { name: "Small / Fast", baseCost: 0.15, baseLat: 0.4 },
+      2: { name: "Mid / Balanced", baseCost: 1.2, baseLat: 1.1 },
+      3: { name: "Frontier / Reasoning", baseCost: 4.5, baseLat: 2.8 }
+    };
+
+    function updateLlmLab() {
+      const temp = Number(tempSlider.value) / 10;
+      const ctxK = Number(ctxSlider.value);
+      const tier = Number(modelTier.value);
+      const tm = tierMeta[tier];
+
+      document.getElementById("tempVal").textContent = temp.toFixed(1);
+      document.getElementById("ctxVal").textContent = `${ctxK.toLocaleString()},000 tokens`;
+      document.getElementById("tierVal").textContent = tm.name;
+
+      const cost = (tm.baseCost * (ctxK / 4)).toFixed(2);
+      const lat = (tm.baseLat + ctxK * 0.02).toFixed(1);
+      document.getElementById("llmCost").textContent = `$${cost}`;
+      document.getElementById("llmLatency").textContent = `${lat}s`;
+
+      let risk = "Low";
+      let output = "";
+      let takeaway = "";
+
+      if (temp <= 0.3) {
+        risk = ctxK > 64 ? "Medium (context noise)" : "Low";
+        output = `<code>{"renewal_date": "2027-03-15", "risk_flags": ["budget freeze", "champion leaving"]}</code> — Consistent, schema-safe output ready for downstream automation.`;
+        takeaway = "Ideal for structured extraction, routing, and eval-gated enterprise workflows.";
+      } else if (temp <= 0.6) {
+        risk = "Medium";
+        output = `Customer likely renews in March 2027, though they mentioned budget concerns and a leadership change. <em>(Slight phrasing variance between runs.)</em>`;
+        takeaway = "Balanced for summaries and internal drafts where minor wording variation is acceptable.";
+      } else {
+        risk = "High";
+        output = `"It seems renewal vibes are shifting toward Q1/Q2 2027—consider sending a bold executive vision deck and maybe offering a discount!" <em>(Invents unrequested recommendations.)</em>`;
+        takeaway = "Great for brainstorming and creative copy. Dangerous for factual extraction or tool calls.";
+      }
+
+      document.getElementById("llmRisk").textContent = risk;
+      document.getElementById("llmOutputText").innerHTML = output;
+      document.getElementById("llmTakeaway").textContent = takeaway;
+    }
+
+    [tempSlider, ctxSlider, modelTier].forEach((el) => el.addEventListener("input", updateLlmLab));
+    document.getElementById("markLlmDone").addEventListener("click", () => markComplete("llm"));
+    updateLlmLab();
+
+    // Module 2: Workflow Patterns
+    const PATTERNS = {
+      chain: {
+        nodes: [
+          { label: "Input", type: "" },
+          { label: "Step 1: Extract", type: "" },
+          { label: "Gate: Validate JSON", type: "gate" },
+          { label: "Step 2: Summarize", type: "end" }
+        ],
+        control: "Very High",
+        cost: "1.5x",
+        tool: "EvalGate",
+        when: "Multi-step tasks with a fixed, predictable sequence (e.g., transcribe → extract → format CRM update).",
+        avoid: "When the next step depends heavily on unpredictable user intent or open-ended research."
+      },
+      router: {
+        nodes: [
+          { label: "User Query", type: "" },
+          { label: "Classifier / Router", type: "gate" },
+          { label: "Fast Model (FAQ) | Frontier (Complex)", type: "end" }
+        ],
+        control: "High",
+        cost: "0.7x (Savings!)",
+        tool: "TokenomicsLab",
+        when: "High-volume workflows where 70–80% of requests are simple and only 20% justify frontier model spend.",
+        avoid: "When misclassification error costs more than just running the stronger model for everyone."
+      },
+      parallel: {
+        nodes: [
+          { label: "Brief", type: "" },
+          { label: "Worker A + Worker B + Worker C", type: "" },
+          { label: "Aggregator", type: "end" }
+        ],
+        control: "High",
+        cost: "3.0x",
+        tool: "TokenomicsLab",
+        when: "Independent checks (e.g., run security, tone, and policy checks simultaneously) to cut wall-clock latency.",
+        avoid: "Tasks where step 2 genuinely depends on the answer from step 1."
+      },
+      evaluator: {
+        nodes: [
+          { label: "Draft Generator", type: "" },
+          { label: "LLM / Rule Evaluator", type: "gate" },
+          { label: "Pass → Ship | Fail → Revise", type: "end" }
+        ],
+        control: "Medium-High",
+        cost: "2.5x–4x",
+        tool: "EvalGate",
+        when: "Quality-critical artifacts (legal summaries, code patches) where clear rubric criteria exist for automated review.",
+        avoid: "Without a hard retry cap—otherwise the generator and evaluator loop forever."
+      },
+      agent: {
+        nodes: [
+          { label: "Goal", type: "" },
+          { label: "Plan ↔ Tool Call Loop", type: "gate" },
+          { label: "HITL / Horizon Stop", type: "gate" },
+          { label: "Result", type: "end" }
+        ],
+        control: "Low–Medium",
+        cost: "5x–20x+",
+        tool: "DriftLeash + PauseButton",
+        when: "Open-ended, high-value problems where the exact sequence of steps cannot be hardcoded in advance.",
+        avoid: "When a simple prompt chain or router gets 90% of the value at 10% of the risk."
+      }
+    };
+
+    function renderPattern(key) {
+      const p = PATTERNS[key];
+      const diag = document.getElementById("flowDiagram");
+      diag.innerHTML = p.nodes.map((n, i) =>
+        `<div class="node ${n.type}">${n.label}</div>` + (i < p.nodes.length - 1 ? `<span class="arrow">→</span>` : "")
+      ).join("");
+      document.getElementById("patControl").textContent = p.control;
+      document.getElementById("patCost").textContent = p.cost;
+      document.getElementById("patTool").textContent = p.tool;
+      document.getElementById("patWhen").textContent = p.when;
+      document.getElementById("patAvoid").textContent = p.avoid;
+    }
+
+    document.querySelectorAll(".pattern-pills .btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pattern-pills .btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderPattern(btn.dataset.pattern);
+      });
+    });
+    document.getElementById("markPatternsDone").addEventListener("click", () => markComplete("patterns"));
+    renderPattern("chain");
+
+    // Module 3 & 4: Choices
+    const FEEDBACK = {
+      loop: {
+        ok: "Spot on. Prompts are suggestions; horizon caps and graceful fallbacks are engineering guarantees.",
+        err: "Not quite. Stronger models and prompt reminders still loop under API failures. Hard step caps solve this."
+      },
+      perm: {
+        ok: "Exactly right. Permissions determine what an agent CAN do; prompts only describe what you HOPE it does.",
+        err: "Close, but prompt wording and temperature cannot prevent unauthorized tool calls when write access is enabled."
+      },
+      ready: {
+        ok: "Yes! That exact trio maps across TokenomicsLab (FinOps), EvalGate (Quality), and DriftLeash/PauseButton (Governance).",
+        err: "Benchmarks and vanity metrics miss production risk. Combine unit economics, eval pass rates, and governance caps."
+      }
+    };
+
+    document.querySelectorAll(".choice-list").forEach((list) => {
+      const caseKey = list.dataset.case;
+      list.querySelectorAll(".choice").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          list.querySelectorAll(".choice").forEach((c) => c.classList.remove("correct", "wrong"));
+          const isOk = btn.dataset.correct === "true";
+          btn.classList.add(isOk ? "correct" : "wrong");
+          const fb = document.getElementById(`fb-${caseKey}`);
+          fb.textContent = isOk ? FEEDBACK[caseKey].ok : FEEDBACK[caseKey].err;
+          fb.className = `feedback show ${isOk ? "ok" : "err"}`;
+          if (caseKey === "ready" && isOk) markComplete("quiz");
+        });
+      });
+    });
+    document.getElementById("markFailuresDone").addEventListener("click", () => markComplete("failures"));
+
+    // Export Brief
+    function renderBrief() {
+      const md = `# Agentic AI & LLM Readiness Brief (AgentCraft)
+- **Progress:** ${completed.size} / 4 modules completed (${[...completed].join(", ") || "none yet"})
+- **Core PM Rules:**
+  1. Start with the simplest deterministic pattern (Chain / Router) before autonomous loops.
+  2. Prompts describe intent; permissions and step caps enforce reality.
+  3. Ship with three lenses: FinOps, Evals, and Runtime Governance.
+
+## Connected Zero-Backend PM Portfolio
+- **TokenomicsLab Org (Unit Economics):** https://megs2284.github.io/tokenomics-lab-for-pms/
+- **EvalGate (Evals & Routing):** https://megs2284.github.io/evalgate-ai-evals/
+- **DriftLeash (Scope & Blast Radius):** https://megs2284.github.io/driftleash-agent-scope/
+- **PauseButton (Rollout Gates):** https://megs2284.github.io/pausebutton-ai-guardrails/`;
+      document.getElementById("briefPreview").textContent = md;
+    }
+
+    document.getElementById("copyBrief").addEventListener("click", async (e) => {
+      await navigator.clipboard.writeText(document.getElementById("briefPreview").textContent);
+      e.target.textContent = "Copied!";
+      setTimeout(() => (e.target.textContent = "Copy Brief"), 1200);
+    });
+
+    document.getElementById("downloadBrief").addEventListener("click", () => {
+      const blob = new Blob([document.getElementById("briefPreview").textContent], { type: "text/markdown" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "pm_agentic_readiness_brief.md";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    saveProgress();
+  </script>
+</body>
+</html>
