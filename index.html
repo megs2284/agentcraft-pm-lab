@@ -275,12 +275,6 @@
       color: var(--text-soft);
       max-width: 780px;
     }
-    .lesson-meta-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 14px;
-    }
 
     .section { margin-bottom: 26px; }
     .section h3 {
@@ -530,7 +524,7 @@
       border-radius: 5px;
       border: 1px solid rgba(255,255,255,0.08);
     }
-    textarea, input[type="text"] {
+    textarea, input[type="text"], select {
       width: 100%;
       background: #070d1a;
       border: 1px solid var(--border-strong);
@@ -541,7 +535,7 @@
       font-size: 13.5px;
       resize: vertical;
     }
-    textarea:focus, input[type="text"]:focus { outline: none; border-color: var(--accent); }
+    textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-color: var(--accent); }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -592,7 +586,7 @@
         <a class="suite-link" href="https://megs2284.github.io/tokenomics-lab-for-pms/" target="_blank" rel="noopener">TokenomicsLab <span>FinOps</span></a>
         <a class="suite-link" href="https://megs2284.github.io/evalgate-ai-evals/" target="_blank" rel="noopener">EvalGate <span>Evals</span></a>
         <a class="suite-link" href="https://megs2284.github.io/driftleash-agent-scope/" target="_blank" rel="noopener">DriftLeash <span>Scope</span></a>
-        <a class="suite-link" href="https://megs2284.github.io/pausebutton-ai-guardrails/" target="_blank" rel="noopener">PauseButton <span>Governance</span></a>
+        <a class="suite-link" href="https://github.com/megs2284/pausebutton-ai-guardrails" target="_blank" rel="noopener">PauseButton <span>Repo</span></a>
       </div>
     </aside>
 
@@ -611,10 +605,11 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "agentcraft_academy_v2";
+    const STORAGE_KEY = "agentcraft_academy_v3";
     const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"completed":[],"current":"overview"}');
     const completed = new Set(state.completed || []);
     let currentId = state.current || "overview";
+    let activePrdTab = "md";
 
     function save() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ completed: [...completed], current: currentId }));
@@ -1062,7 +1057,7 @@
           </div>
 
           <div class="callout green">
-            <strong>Take it live:</strong> Open <a href="https://megs2284.github.io/evalgate-ai-evals/" target="_blank" rel="noopener">EvalGate</a> to simulate routing quality regressions, <a href="https://megs2284.github.io/driftleash-agent-scope/" target="_blank" rel="noopener">DriftLeash</a> to stress-test agent scope &amp; blast radius, and <a href="https://megs2284.github.io/pausebutton-ai-guardrails/" target="_blank" rel="noopener">PauseButton</a> to generate a rollout receipt.
+            <strong>Take it live:</strong> Open <a href="https://megs2284.github.io/evalgate-ai-evals/" target="_blank" rel="noopener">EvalGate</a> to simulate routing quality regressions, <a href="https://megs2284.github.io/driftleash-agent-scope/" target="_blank" rel="noopener">DriftLeash</a> to stress-test agent scope &amp; blast radius, and <a href="https://github.com/megs2284/pausebutton-ai-guardrails" target="_blank" rel="noopener">PauseButton Repo</a> for rollout gate specs.
           </div>
 
           <div class="quiz-box" data-qid="q_evals">
@@ -1081,32 +1076,132 @@
       {
         id: "prd",
         group: "ship",
-        title: "8. Capstone: Agentic PRD Builder",
-        meta: "Export",
+        title: "8. Capstone: Agentic PRD & Launch Gate",
+        meta: "Capstone",
         trackLabel: "Track 3 · Ship & Govern",
         render: () => `
           <div class="lesson-header">
-            <span class="badge green" style="margin-bottom:8px;">Lesson 8 of 8 · Capstone Lab</span>
-            <h2>Build &amp; Export Your Production Agentic PRD</h2>
+            <span class="badge green" style="margin-bottom:8px;">Lesson 8 of 8 · Graduation Capstone</span>
+            <h2>Build, Stress-Test &amp; Sign Off Your Agentic PRD</h2>
             <p class="lesson-lead">
-              Turn everything you learned into a crisp, engineering-ready specification. Fill in the fields below and download a clean Markdown PRD you can paste directly into Notion, Confluence, or a GitHub PR.
+              A great AI PM doesn't end a course with a multiple-choice quiz—they end with a <strong>shippable spec</strong>. Configure your agent below, pass the live <strong>PauseButton Readiness Gate</strong>, export your PRD, and claim your completion certificate.
             </p>
           </div>
 
           <div class="lab-box">
+            <div class="lab-head">
+              <h4>1. Start from a Real Enterprise Blueprint (Optional)</h4>
+              <span class="badge accent">Interactive Studio</span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;" id="prdPresets">
+              <button class="btn active" onclick="applyPreset('refund', this)">Billing Refund Triage</button>
+              <button class="btn" onclick="applyPreset('renewal', this)">Renewal Risk Copilot</button>
+              <button class="btn" onclick="applyPreset('support', this)">Tier-1 Support Router</button>
+            </div>
+
             <div class="grid-2">
-              <div class="control"><div class="control-top"><label>Feature / Agent Name</label></div><input type="text" id="prdName" value="Billing Refund Triage Agent" oninput="updatePrd()" /></div>
-              <div class="control"><div class="control-top"><label>Selected Workflow Pattern</label></div><input type="text" id="prdPat" value="Router + Prompt Chain + HITL Gate" oninput="updatePrd()" /></div>
-              <div class="control"><div class="control-top"><label>Primary Outcome / KPI</label></div><input type="text" id="prdKpi" value="Cut manual triage time by 45% at <$0.04/ticket" oninput="updatePrd()" /></div>
-              <div class="control"><div class="control-top"><label>Max Steps &amp; Permission Ceiling</label></div><input type="text" id="prdCap" value="6 steps max · Tier 2 (Draft) auto, Tier 4 (Refund) HITL" oninput="updatePrd()" /></div>
+              <div class="control">
+                <div class="control-top"><label>Your Name (for Certificate &amp; Author)</label></div>
+                <input type="text" id="prdAuthor" value="AI Product Manager" oninput="updatePrdStudio()" />
+              </div>
+              <div class="control">
+                <div class="control-top"><label>Agent / Feature Name</label></div>
+                <input type="text" id="prdName" value="Billing Refund Triage Agent" oninput="updatePrdStudio()" />
+              </div>
+              <div class="control">
+                <div class="control-top"><label>Workflow Pattern</label></div>
+                <select id="prdPat" onchange="updatePrdStudio()">
+                  <option value="Prompt Chain">Prompt Chain (Deterministic)</option>
+                  <option value="Router + Prompt Chain + HITL Gate" selected>Router + Prompt Chain + HITL Gate</option>
+                  <option value="Parallelization + Merge Gate">Parallelization + Merge Gate</option>
+                  <option value="Evaluator-Optimizer (Max 2x)">Evaluator-Optimizer (Max 2×)</option>
+                  <option value="Autonomous Agent (Scoped)">Autonomous Agent (Scoped)</option>
+                </select>
+              </div>
+              <div class="control">
+                <div class="control-top"><label>Highest Action Tier (Blast Radius)</label></div>
+                <select id="prdTier" onchange="updatePrdStudio()">
+                  <option value="1">Tier 1 — Read-Only (Auto-allow)</option>
+                  <option value="2">Tier 2 — Draft / Reversible (Auto-allow)</option>
+                  <option value="3">Tier 3 — Internal Mutate (HITL recommended)</option>
+                  <option value="4" selected>Tier 4 — External / Irreversible (Hard HITL gate)</option>
+                </select>
+              </div>
+              <div class="control">
+                <div class="control-top"><label>Primary Outcome / KPI</label></div>
+                <input type="text" id="prdKpi" value="Cut manual triage time by 45% at <$0.04/ticket" oninput="updatePrdStudio()" />
+              </div>
+              <div class="control">
+                <div class="control-top"><label>Max Step Horizon Cap <span id="prdStepsVal" style="color:var(--accent);font-family:var(--mono);">6 steps</span></label></div>
+                <input type="range" id="prdSteps" min="2" max="15" value="6" oninput="updatePrdStudio()" />
+              </div>
             </div>
-            <div class="control"><div class="control-top"><label>Stop-Ship Eval Threshold</label></div><input type="text" id="prdEval" value="100% JSON schema pass, <2% hallucination rate, 0 unauthorized refunds" oninput="updatePrd()" /></div>
-            <pre id="prdPreview"></pre>
+
+            <div class="grid-2" style="margin-top:6px;">
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-soft);background:#070d1a;border:1px solid var(--border);padding:9px 11px;border-radius:8px;cursor:pointer;">
+                <input type="checkbox" id="prdHitl" checked onchange="updatePrdStudio()" /> HITL Approval Gate for Tier 3–4 Actions
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-soft);background:#070d1a;border:1px solid var(--border);padding:9px 11px;border-radius:8px;cursor:pointer;">
+                <input type="checkbox" id="prdRollback" checked onchange="updatePrdStudio()" /> Kill Switch &amp; Fallback Queue Tested
+              </label>
+            </div>
+          </div>
+
+          <div class="kpi-row">
+            <div class="kpi">
+              <div class="k">Readiness Score</div>
+              <div class="v" id="prdScore">95%</div>
+              <div class="s">Spec completeness</div>
+            </div>
+            <div class="kpi">
+              <div class="k">PauseButton Gate</div>
+              <div class="v" id="prdGate" style="color:var(--green);">ALLOW</div>
+              <div class="s">Pre-flight verdict</div>
+            </div>
+            <div class="kpi">
+              <div class="k">Horizon Cap</div>
+              <div class="v" id="prdCapKpi">6</div>
+              <div class="s">Max tool steps</div>
+            </div>
+            <div class="kpi">
+              <div class="k">Stop-Ship Eval</div>
+              <div class="v" style="font-size:14px;">&lt;2% Halluc.</div>
+              <div class="s">100% schema pass</div>
+            </div>
+          </div>
+
+          <div class="callout" id="prdGateNote" style="margin-top:0;"></div>
+
+          <div class="lab-box">
+            <div class="lab-head">
+              <h4>2. Exportable Artifacts</h4>
+              <div style="display:flex; gap:6px;">
+                <button class="btn active" id="tabPrdMd" onclick="switchPrdTab('md')">PRD Markdown</button>
+                <button class="btn" id="tabPrdJson" onclick="switchPrdTab('json')">Receipt JSON</button>
+              </div>
+            </div>
+            <pre id="prdPreview" style="max-height:360px;"></pre>
             <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
-              <button class="btn" onclick="copyPrd(this)">Copy PRD</button>
-              <button class="btn primary" onclick="downloadPrd()">Download agentic_prd.md</button>
-              <button class="btn success" onclick="completeLesson('prd')">Mark Course Complete</button>
+              <button class="btn" onclick="copyPrd(this)">Copy Active Artifact</button>
+              <button class="btn primary" onclick="downloadPrd()">Download .md / .json</button>
+              <button class="btn success" onclick="graduateCourse()">Claim Completion Certificate &amp; Finish</button>
             </div>
+          </div>
+
+          <div id="certCard" class="card ${completed.has('prd') ? '' : 'hidden'}" style="margin-top:24px; background:linear-gradient(135deg, #0d1b36 0%, #091224 100%); border:2px solid var(--green); text-align:center; padding:32px 24px;">
+            <div style="display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:999px;background:var(--green-soft);border:1px solid var(--green);color:var(--green);font-size:24px;margin-bottom:12px;">✓</div>
+            <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--green);font-weight:700;">Certificate of Completion · AgentCraft Academy</div>
+            <h3 style="font-size:26px;color:#fff;margin:8px 0 6px;" id="certName">AI Product Manager</h3>
+            <p style="font-size:14px;color:var(--text-soft);max-width:560px;margin:0 auto 14px;">
+              Successfully completed the 8-lesson <strong>Agentic AI &amp; LLM Mastery</strong> curriculum and shipped a gate-reviewed Production Agentic PRD.
+            </p>
+            <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+              <span class="badge green">Track 1: LLM Mechanics</span>
+              <span class="badge amber">Track 2: Agentic Workflows</span>
+              <span class="badge accent">Track 3: Ship &amp; Govern</span>
+            </div>
+            <div style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:16px;" id="certMeta"></div>
+            <button class="btn primary" onclick="copyLinkedInWin(this)">Copy LinkedIn Completion Post</button>
           </div>
 
           ${footerNav("evals", null, "prd")}
@@ -1192,7 +1287,7 @@
       if (id === "sampling") initTempLab();
       if (id === "customize") pickArch("fresh");
       if (id === "patterns") showPattern("chain");
-      if (id === "prd") updatePrd();
+      if (id === "prd") updatePrdStudio();
     }
 
     function initTokenLab() {
@@ -1278,28 +1373,107 @@
       document.getElementById("pNo").textContent = d.no;
     }
 
-    function updatePrd() {
-      const n = document.getElementById("prdName").value;
-      const p = document.getElementById("prdPat").value;
-      const k = document.getElementById("prdKpi").value;
-      const c = document.getElementById("prdCap").value;
-      const e = document.getElementById("prdEval").value;
-      document.getElementById("prdPreview").textContent = `# Agentic PRD — ${n}
+    function applyPreset(key, btn) {
+      document.querySelectorAll("#prdPresets .btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const P = {
+        refund: { name: "Billing Refund Triage Agent", pat: "Router + Prompt Chain + HITL Gate", tier: "4", kpi: "Cut manual triage time by 45% at <$0.04/ticket", steps: 6, hitl: true, rb: true },
+        renewal: { name: "Renewal Risk Copilot", pat: "Parallelization + Merge Gate", tier: "2", kpi: "Flag at-risk ARR 30 days earlier with 95% citation accuracy", steps: 4, hitl: true, rb: true },
+        support: { name: "Tier-1 Support Router", pat: "Prompt Chain", tier: "1", kpi: "Deflect 35% of password/FAQ tickets at <$0.01/call", steps: 3, hitl: true, rb: true }
+      };
+      const d = P[key];
+      document.getElementById("prdName").value = d.name;
+      document.getElementById("prdPat").value = d.pat;
+      document.getElementById("prdTier").value = d.tier;
+      document.getElementById("prdKpi").value = d.kpi;
+      document.getElementById("prdSteps").value = d.steps;
+      document.getElementById("prdHitl").checked = d.hitl;
+      document.getElementById("prdRollback").checked = d.rb;
+      updatePrdStudio();
+    }
+
+    function switchPrdTab(tab) {
+      activePrdTab = tab;
+      document.getElementById("tabPrdMd").classList.toggle("active", tab === "md");
+      document.getElementById("tabPrdJson").classList.toggle("active", tab === "json");
+      updatePrdStudio();
+    }
+
+    function updatePrdStudio() {
+      const author = document.getElementById("prdAuthor").value.trim() || "AI Product Manager";
+      const name = document.getElementById("prdName").value.trim() || "Untitled Agent";
+      const pat = document.getElementById("prdPat").value;
+      const tier = Number(document.getElementById("prdTier").value);
+      const kpi = document.getElementById("prdKpi").value.trim();
+      const steps = Number(document.getElementById("prdSteps").value);
+      const hitl = document.getElementById("prdHitl").checked;
+      const rollback = document.getElementById("prdRollback").checked;
+
+      document.getElementById("prdStepsVal").textContent = `${steps} steps`;
+      document.getElementById("prdCapKpi").textContent = steps;
+
+      let score = 60;
+      const notes = [];
+      let gate = "ALLOW";
+      let gateColor = "var(--green)";
+
+      if (rollback) score += 15; else { gate = "BLOCK"; gateColor = "var(--red)"; notes.push("Missing kill switch / rollback queue."); }
+      if (steps <= 8) score += 10; else { if (gate !== "BLOCK") { gate = "PAUSE"; gateColor = "var(--amber)"; } notes.push("High step cap (>8) increases retry-loop cost risk."); }
+      if (tier === 4 && !hitl) { gate = "BLOCK"; gateColor = "var(--red)"; notes.push("Tier 4 external/irreversible action requires HITL approval."); }
+      else if (tier === 3 && !hitl) { if (gate !== "BLOCK") { gate = "PAUSE"; gateColor = "var(--amber)"; } notes.push("Tier 3 internal mutation should include HITL sign-off."); }
+      else { score += 15; }
+
+      document.getElementById("prdScore").textContent = `${Math.min(100, score)}%`;
+      const gateEl = document.getElementById("prdGate");
+      gateEl.textContent = gate;
+      gateEl.style.color = gateColor;
+
+      const noteBox = document.getElementById("prdGateNote");
+      noteBox.className = `callout ${gate === "ALLOW" ? "green" : gate === "PAUSE" ? "amber" : ""}`;
+      noteBox.innerHTML = notes.length
+        ? `<strong>Pre-Flight Gate (${gate}):</strong> ${notes.join(" ")}`
+        : `<strong>Pre-Flight Gate (ALLOW):</strong> Scope, step horizon, HITL boundaries, and rollback path are all verified.`;
+
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const certName = document.getElementById("certName");
+      const certMeta = document.getElementById("certMeta");
+      if (certName) certName.textContent = author;
+      if (certMeta) certMeta.textContent = `Artifact: ${name} · Gate Verdict: ${gate} · Issued ${dateStr}`;
+
+      const md = `# Agentic PRD — ${name}
+- **Author:** ${author} | **Date:** ${dateStr} | **Gate Verdict:** **${gate}** (${Math.min(100, score)}%)
 
 ## 1. Objective & Success Metric
-- **Target KPI:** ${k}
+- **Target KPI:** ${kpi}
 
-## 2. Architecture & Pattern
-- **Workflow Pattern:** ${p}
-- **Fallback:** Graceful handoff to human queue on low confidence, timeout, or API error.
+## 2. Workflow Architecture
+- **Pattern:** ${pat}
+- **Max Step Horizon:** ${steps} steps (circuit breaker enforced in backend)
+- **Fallback:** ${rollback ? "Tested kill switch & human escalation queue enabled." : "REQUIRED BEFORE LAUNCH: Add kill switch."}
 
-## 3. Scope, Permissions & Blast Radius (DriftLeash)
-- **Boundaries:** ${c}
-- **Hard Rule:** Prompts describe intent; backend permissions enforce what the agent can actually execute.
+## 3. Permissions & Blast Radius (DriftLeash)
+- **Highest Action Tier:** Tier ${tier}
+- **Human-in-the-Loop (HITL):** ${hitl ? "Enabled for all mutating actions." : "Disabled (review required for Tier 3–4)."}
 
-## 4. Evals & Stop-Ship Gates (EvalGate / PauseButton)
-- **Release Gate:** ${e}
-- **Monitoring:** Track cost/task, p95 latency, schema pass rate, and HITL override rate.`;
+## 4. Evals & Rollout Gate (EvalGate / PauseButton)
+- **Stop-Ship Threshold:** 100% JSON schema pass, <2% hallucination rate, 0 unauthorized actions.
+- **Monitoring:** Cost/task, p95 latency, retry rate, and HITL override %.`;
+
+      const json = JSON.stringify({
+        receipt_id: `AC-${dateStr.replaceAll("-","")}-CAPSTONE`,
+        author,
+        workflow: name,
+        pattern: pat,
+        action_tier: tier,
+        max_steps: steps,
+        hitl_enabled: hitl,
+        rollback_tested: rollback,
+        readiness_score: Math.min(100, score),
+        pausebutton_gate: gate,
+        notes
+      }, null, 2);
+
+      document.getElementById("prdPreview").textContent = activePrdTab === "md" ? md : json;
     }
 
     function copyPrd(btn) {
@@ -1308,9 +1482,33 @@
     }
 
     function downloadPrd() {
-      const blob = new Blob([document.getElementById("prdPreview").textContent], { type: "text/markdown" });
+      const isJson = activePrdTab === "json";
+      const blob = new Blob([document.getElementById("prdPreview").textContent], { type: isJson ? "application/json" : "text/markdown" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = "agentic_prd.md"; a.click(); URL.revokeObjectURL(url);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = isJson ? "agentic_launch_receipt.json" : "agentic_prd.md";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function graduateCourse() {
+      completed.add("prd");
+      save();
+      const cert = document.getElementById("certCard");
+      if (cert) {
+        cert.classList.remove("hidden");
+        cert.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function copyLinkedInWin(btn) {
+      const name = document.getElementById("prdName").value.trim() || "my Agentic AI PRD";
+      const text = `Just completed AgentCraft Academy — an 8-lesson hands-on AI PM curriculum covering LLM mechanics, agentic workflow patterns, permission ladders, and eval gates.\n\nFor my capstone, I scoped and gate-checked "${name}" with a deterministic PauseButton rollout receipt.\n\nTry it free (zero backend): https://megs2284.github.io/agentcraft-pm-lab/\n#ProductManagement #AgenticAI #AIProductManagement`;
+      navigator.clipboard.writeText(text);
+      const old = btn.textContent;
+      btn.textContent = "Copied Post!";
+      setTimeout(() => btn.textContent = old, 1400);
     }
 
     document.getElementById("resetBtn").onclick = () => { completed.clear(); save(); go("overview"); };
